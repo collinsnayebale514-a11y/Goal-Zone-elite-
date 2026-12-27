@@ -1,0 +1,225 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GOAL ZONE V3</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#090909;color:white;font-family:Arial}
+header{background:#171717;padding:20px;text-align:center;border-bottom:3px solid red}
+.logo{font-size:32px;font-weight:900;color:#ff2525}
+.logo span{color:white}
+header p{color:#aaa}
+nav{display:flex;overflow-x:auto;background:#202020;padding:10px;gap:8px}
+nav button{background:#333;color:white;border:0;padding:12px;border-radius:6px;white-space:nowrap}
+nav button.active{background:#e21c1c}
+.hero{text-align:center;padding:40px 15px;background:linear-gradient(120deg,#650000,#090909)}
+.hero h1{font-size:30px}
+.hero p{color:#ddd}
+main{max-width:950px;margin:auto;padding:15px}
+.page{display:none}
+.page.active{display:block}
+h2{border-left:4px solid red;padding-left:10px}
+.card{background:#1b1b1b;border:1px solid #333;border-radius:10px;padding:16px;margin:12px 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px}
+.stat{font-size:23px;color:#ff3333;font-weight:bold}
+input,select{width:100%;padding:13px;background:#222;color:white;border:1px solid #555;border-radius:7px;margin:10px 0}
+button{cursor:pointer}
+.action{background:#e21c1c;color:white;padding:10px;border:0;border-radius:6px}
+.match{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.score{font-size:20px;color:#ff3333;font-weight:bold}
+.small{font-size:12px;color:#aaa}
+table{width:100%;border-collapse:collapse;font-size:13px}
+td,th{padding:11px;text-align:center;border-bottom:1px solid #333}
+th{background:#a90000}
+a{color:#ff5555}
+footer{text-align:center;padding:25px;background:#171717;color:#aaa;margin-top:30px}
+</style>
+</head>
+<body>
+
+<header>
+<div class="logo">GOAL <span>ZONE</span> ⚽</div>
+<p>THE WORLD OF FOOTBALL</p>
+</header>
+
+<nav>
+<button class="active" onclick="openPage('home',this)">Home</button>
+<button onclick="openPage('live',this)">Live Scores</button>
+<button onclick="openPage('fixtures',this)">Fixtures</button>
+<button onclick="openPage('leagues',this)">Leagues</button>
+<button onclick="openPage('scorers',this)">Top Scorers</button>
+<button onclick="openPage('news',this)">News</button>
+<button onclick="openPage('teams',this)">Teams</button>
+</nav>
+
+<div class="hero">
+<h1>WELCOME TO GOAL ZONE</h1>
+<p>All football updates in one place.</p>
+</div>
+
+<main>
+
+<section id="home" class="page active">
+<h2>Football Dashboard</h2>
+<div class="grid">
+<div class="card"><div class="stat">⚽</div>Live Match Centre</div>
+<div class="card"><div class="stat">📅</div>Fixtures</div>
+<div class="card"><div class="stat">🏆</div>League Tables</div>
+<div class="card"><div class="stat">⭐</div>Top Scorers</div>
+</div>
+<h2>Today's Matches</h2>
+<div id="homeGames" class="card">Loading football matches...</div>
+<h2>Football Headlines</h2>
+<div class="card"><a href="https://www.bbc.com/sport/football">BBC Football News</a></div>
+<div class="card"><a href="https://www.goal.com/">GOAL News</a></div>
+<div class="card"><a href="https://www.skysports.com/football">Sky Sports Football</a></div>
+</section>
+
+<section id="live" class="page">
+<h2>🔴 Live Match Centre</h2>
+<p class="small">Match data supplied by football-data.org. Coverage depends on your API plan.</p>
+<div id="liveGames" class="card">Loading...</div>
+</section>
+
+<section id="fixtures" class="page">
+<h2>Upcoming Fixtures</h2>
+<div id="upcoming" class="card">Loading...</div>
+</section>
+
+<section id="leagues" class="page">
+<h2>League Standings</h2>
+<select id="league" onchange="loadStandings()">
+<option value="PL">Premier League</option>
+<option value="PD">La Liga</option>
+<option value="BL1">Bundesliga</option>
+<option value="SA">Serie A</option>
+<option value="FL1">Ligue 1</option>
+</select>
+<div id="table" class="card">Choose a league.</div>
+</section>
+
+<section id="scorers" class="page">
+<h2>Golden Boot ⭐</h2>
+<select id="scoreLeague" onchange="loadScorers()">
+<option value="PL">Premier League</option>
+<option value="PD">La Liga</option>
+<option value="BL1">Bundesliga</option>
+<option value="SA">Serie A</option>
+</select>
+<div id="scorerList" class="card">Choose a league.</div>
+</section>
+
+<section id="news" class="page">
+<h2>Football News</h2>
+<div class="card"><a href="https://www.bbc.com/sport/football">BBC Sport</a></div>
+<div class="card"><a href="https://www.espn.com/soccer/">ESPN Soccer</a></div>
+<div class="card"><a href="https://www.goal.com/">GOAL</a></div>
+<div class="card"><a href="https://www.skysports.com/football">Sky Sports</a></div>
+<div class="card"><a href="https://www.bbc.com/sport/football/transfers">Transfer News</a></div>
+</section>
+
+<section id="teams" class="page">
+<h2>Team Search</h2>
+<input id="search" placeholder="Search a football team..." oninput="searchTeam()">
+<div id="teamResults"></div>
+</section>
+
+</main>
+
+<footer>
+<h3>GOAL ZONE ⚽</h3>
+<p>Every match. Every goal. Every update.</p>
+<p>© 2026 GOAL ZONE</p>
+</footer>
+
+<script>
+const API="https://api.football-data.org/v4";
+const KEY="";
+
+async function getData(path){
+ if(!KEY) throw Error("Add your API token in the code to activate live data.");
+ const response=await fetch(API+path,{
+  headers:{"X-Auth-Token":KEY}
+ });
+ if(!response.ok) throw Error("Data unavailable. Check your API key or access plan.");
+ return response.json();
+}
+
+function openPage(id,button){
+ document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
+ document.getElementById(id).classList.add("active");
+ document.querySelectorAll("nav button").forEach(b=>b.classList.remove("active"));
+ button.classList.add("active");
+ if(id==="live") loadMatches("liveGames","/matches?status=LIVE");
+ if(id==="fixtures") loadMatches("upcoming","/matches?status=SCHEDULED");
+ if(id==="leagues") loadStandings();
+ if(id==="scorers") loadScorers();
+}
+
+function displayMatches(data,id){
+ let matches=data.matches||[];
+ document.getElementById(id).innerHTML=matches.length?
+ matches.map(m=>`
+ <div class="card">
+ <div class="small">${m.competition.name} | ${m.status}</div>
+ <div class="match">
+ <strong>${m.homeTeam.name}</strong>
+ <span class="score">${m.score.fullTime.home??"-"} : ${m.score.fullTime.away??"-"}</span>
+ <strong>${m.awayTeam.name}</strong>
+ </div>
+ <p class="small">${new Date(m.utcDate).toLocaleString()}</p>
+ </div>`).join(""):"No matches found.";
+}
+
+async function loadMatches(id,path){
+ let el=document.getElementById(id);
+ el.innerHTML="Loading matches...";
+ try{
+  let data=await getData(path);
+  displayMatches(data,id);
+ }catch(e){el.innerHTML=e.message;}
+}
+
+async function loadStandings(){
+ let el=document.getElementById("table");
+ el.innerHTML="Loading table...";
+ try{
+  let data=await getData("/competitions/"+document.getElementById("league").value+"/standings");
+  let rows=data.standings[0].table;
+  el.innerHTML=`<table><tr><th>#</th><th>Team</th><th>P</th><th>GD</th><th>Pts</th></tr>
+  ${rows.map(t=>`<tr><td>${t.position}</td><td>${t.team.name}</td><td>${t.playedGames}</td><td>${t.goalDifference}</td><td>${t.points}</td></tr>`).join("")}</table>`;
+ }catch(e){el.innerHTML=e.message;}
+}
+
+async function loadScorers(){
+ let el=document.getElementById("scorerList");
+ el.innerHTML="Loading scorers...";
+ try{
+  let data=await getData("/competitions/"+document.getElementById("scoreLeague").value+"/scorers");
+  el.innerHTML=data.scorers.map((p,i)=>`
+  <div class="card">${i+1}. ${p.player.name} — ${p.goals} goals</div>`).join("");
+ }catch(e){el.innerHTML=e.message;}
+}
+
+const clubs=[
+"Manchester City","Manchester United","Chelsea","Arsenal",
+"Liverpool","Tottenham","Newcastle United","Real Madrid",
+"Barcelona","Atletico Madrid","Bayern Munich","Borussia Dortmund",
+"Inter Milan","AC Milan","Juventus","Paris Saint-Germain"
+];
+
+function searchTeam(){
+ let q=document.getElementById("search").value.toLowerCase();
+ let result=clubs.filter(t=>t.toLowerCase().includes(q));
+ document.getElementById("teamResults").innerHTML=
+ result.map(t=>`<div class="card">⚽ ${t}</div>`).join("")||"No team found.";
+}
+searchTeam();
+
+loadMatches("homeGames","/matches");
+</script>
+</body>
+</html>
